@@ -16,6 +16,8 @@ data:
       - vector_io
       - tool_runtime
       - files
+      - responses
+      - conversations
     providers:
       inference:
         - provider_id: {{ chatbot_llm_provider_type }}
@@ -66,6 +68,14 @@ data:
         - provider_id: model-context-protocol
           provider_type: remote::model-context-protocol
           config: {}
+      responses:
+        - provider_id: meta-reference
+          provider_type: inline::builtin
+          config:
+            persistence:
+              responses:
+                table_name: agents_responses
+                backend: sql_default
     storage:
       backends:
         kv_rag:
@@ -94,12 +104,6 @@ data:
           backend: kv_default
     registered_resources:
       models:
-{% if chatbot_llm_provider_type == "rhoai_vllm" %}
-        - metadata: {}
-          model_id: {{ chatbot_llm_provider_type }}/${env.INFERENCE_MODEL}
-          provider_id: {{ chatbot_llm_provider_type }}
-          provider_model_id: null
-{% endif %}
         - metadata:
             embedding_dimension: 768
           model_id: sentence-transformers/all-mpnet-base-v2
