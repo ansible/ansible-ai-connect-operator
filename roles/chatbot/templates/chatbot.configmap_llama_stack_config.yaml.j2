@@ -15,7 +15,6 @@ data:
       - inference
       - vector_io
       - safety
-      - agents
       - datasetio
       - tool_runtime
       - files
@@ -59,25 +58,6 @@ data:
           provider_type: inline::llama-guard
           config:
             excluded_categories: []
-      agents:
-        - provider_id: lightspeed_inline_agent
-          provider_type: inline::lightspeed_inline_agent
-          config:
-            persistence:
-              agent_state:
-                namespace: agents_state
-                backend: kv_default
-              responses:
-                table_name: agents_responses
-                backend: sql_default
-            tools_filter:
-              enabled: true
-              model_id: {{ chatbot_llm_provider_type }}/${env.INFERENCE_MODEL_FILTER:=}
-              always_include_tools:
-              - knowledge_search
-{% for key, value in chatbot_agent_config_extras.items() %}
-            {{ key }}: {{ value }}
-{% endfor %}
       datasetio:
         - provider_id: localfs
           provider_type: inline::localfs
