@@ -71,6 +71,9 @@ spec:
                 default: true
               api:
                 description: Defines desired state of the resources
+                x-kubernetes-validations:
+                  - rule: "!has(self.max_replicas) || self.max_replicas == null || !has(self.replicas) || self.replicas == null || self.max_replicas >= self.replicas"
+                    message: "max_replicas must be greater than or equal to replicas (the HorizontalPodAutoscaler minimum)"
                 properties:
                   replicas:
                     default: 1
@@ -78,6 +81,19 @@ spec:
                     format: int32
                     minimum: 0
                     nullable: true
+                    type: integer
+                  max_replicas:
+                    default: 20
+                    description: 'The maximum number of replicas for the HorizontalPodAutoscaler. Default: 20'
+                    format: int32
+                    minimum: 1
+                    type: integer
+                  cpu_utilization_target:
+                    default: 75
+                    description: 'The CPU utilization target (percentage) for the HorizontalPodAutoscaler. Default: 75'
+                    format: int32
+                    maximum: 100
+                    minimum: 1
                     type: integer
                   resource_requirements:
                     description: Resource requirements for the container.
