@@ -156,6 +156,8 @@ spec:
               secretKeyRef:
                 name: "{{ ansible_operator_meta.name }}-chatbot-api-key"
                 key: api_key
+          - name: OTEL_SDK_DISABLED
+            value: "true"
           - name: PROVIDER_TOKEN
             value: {{ chatbot_token }}
           - name: PROVIDER_URL
