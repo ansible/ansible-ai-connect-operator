@@ -164,8 +164,6 @@ spec:
             value: {{ chatbot_url }}
           - name: INFERENCE_MODEL
             value: {{ chatbot_model }}
-          - name: INFERENCE_MODEL_FILTER
-            value: {{ chatbot_model }}
         envFrom:
           - configMapRef:
               name: '{{ ansible_operator_meta.name }}-proxy-env'
