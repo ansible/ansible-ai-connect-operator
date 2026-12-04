@@ -30,7 +30,9 @@ Role Variables
 
 - `api`: Custom API configuration (default: `{}`)
 - `_api`: Default API configuration including:
-  - `replicas`: Number of pod replicas (default: `1`)
+  - `replicas`: Number of pod replicas, used as the HorizontalPodAutoscaler `minReplicas` (default: `1`)
+  - `max_replicas`: Maximum number of pod replicas for the HorizontalPodAutoscaler (default: `20`)
+  - `cpu_utilization_target`: CPU utilization target in percent for the HorizontalPodAutoscaler (default: `75`)
   - `resource_requirements`: CPU and memory limits/requests
     - limits: cpu `200m`, memory `1000Mi`
     - requests: cpu `100m`, memory `500Mi`
@@ -105,6 +107,8 @@ Custom configuration example:
       vars:
         api:
           replicas: 3
+          max_replicas: 10
+          cpu_utilization_target: 60
           resource_requirements:
             limits:
               cpu: "500m"
