@@ -176,6 +176,11 @@ spec:
         path: chatbot_api.topology_spread_constraints
         x-descriptors:
         - urn:alm:descriptor:com.tectonic.ui:advanced
+      - description: Resource requirements for the chatbot init containers.
+        displayName: Chatbot init container resources
+        path: init_container_resource_requirements
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:resourceRequirements
       - displayName: PostgreSQL Database configuration
         path: database
         x-descriptors:
@@ -633,6 +638,13 @@ spec:
         - urn:alm:descriptor:com.tectonic.ui:hidden
       - displayName: Set default labels on AI resource
         path: set_self_labels
+        x-descriptors:
+        - urn:alm:descriptor:com.tectonic.ui:advanced
+        - urn:alm:descriptor:com.tectonic.ui:booleanSwitch
+        - urn:alm:descriptor:com.tectonic.ui:hidden
+      - description: Scale down deployments to put the MCP Server into an idle state
+        displayName: Idle MCP Server
+        path: idle_deployment
         x-descriptors:
         - urn:alm:descriptor:com.tectonic.ui:advanced
         - urn:alm:descriptor:com.tectonic.ui:booleanSwitch

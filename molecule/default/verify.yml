@@ -24,12 +24,14 @@
             - tasks/6_0_mcpserver_config_test.yml
             - tasks/6_1_mcpserver_backup_restore_test.yml
             - tasks/6_2_mcpserver_url_test.yml
+            - tasks/6_3_mcpserver_idle_deployment_test.yml
             - tasks/7_0_instance_version_test.yml
             - tasks/8_0_admin_user_test.yml
             - tasks/9_0_azure_openai_url_append_test.yml
             - tasks/10_0_csrf_trusted_origins_test.yml
             - tasks/11_0_url_status_test.yml
             - tasks/12_0_networkpolicy_test.yml
+            - tasks/13_0_secret_last_applied_test.yml
           tags:
             - always
       rescue:
@@ -44,9 +46,11 @@
             - api_version: apps/v1
               kind: Deployment
             - api_version: v1
-              kind: Secret
-            - api_version: v1
               kind: ConfigMap
+          # Secrets are deliberately not gathered here: this playbook runs in a public
+          # repository, and printing them would write redhat-operators-pull-secret (and
+          # the other credentials the tests create) into the workflow log. See
+          # tasks/13_0_secret_last_applied_test.yml for what is asserted about Secrets.
           register: debug_resources
           tags:
             - always
