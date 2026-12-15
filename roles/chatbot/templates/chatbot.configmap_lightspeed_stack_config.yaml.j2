@@ -35,15 +35,28 @@ data:
       transcripts_enabled: false
     customization:
       system_prompt_path: /.llama/distributions/ansible-chatbot/system-prompts/default.txt
+    rag:
+      byok:
+        stores:
+          - rag_id: aap-docs
+            vector_db_id: ${env.PROVIDER_VECTOR_DB_ID:=}
+            db_path: ${env.VECTOR_DB_DIR:=/.llama/data/distributions/ansible-chatbot}/aap_faiss_store.db
+            embedding_model: ${env.EMBEDDINGS_MODEL:=/.llama/data/embeddings_model}
+            embedding_dimension: 768
 {% if _chatbot_byok_image is defined %}
-    byok_rag:
-      - rag_id: byok-docs
-        rag_type: inline::faiss
-        embedding_model: sentence-transformers/${env.EMBEDDINGS_MODEL:=/.llama/data/embeddings_model}
-        embedding_dimension: 768
-        vector_db_id: ${env.BYOK_PROVIDER_VECTOR_DB_ID:=}
-        db_path: ${env.VECTOR_DB_DIR:=/.llama/data/byok/distributions/ansible-chatbot}/faiss_store.db
-        score_multiplier: {{ _chatbot_byok_score_multiplier }}
+          - rag_id: byok-docs
+            vector_db_id: ${env.BYOK_PROVIDER_VECTOR_DB_ID:=}
+            db_path: ${env.VECTOR_DB_DIR:=/.llama/data/byok/distributions/ansible-chatbot}/faiss_store.db
+            embedding_model: ${env.EMBEDDINGS_MODEL:=/.llama/data/embeddings_model}
+            embedding_dimension: 768
+            score_multiplier: {{ _chatbot_byok_score_multiplier }}
+{% endif %}
+      retrieval:
+        tool:
+          sources:
+            - aap-docs
+{% if _chatbot_byok_image is defined %}
+            - byok-docs
 {% endif %}
     authentication:
       module: "api-key-token"
