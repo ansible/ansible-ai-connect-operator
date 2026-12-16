@@ -58,6 +58,12 @@ data:
 {% if _chatbot_byok_image is defined %}
             - byok-docs
 {% endif %}
+        inline:
+          sources:
+            - aap-docs
+{% if _chatbot_byok_image is defined %}
+            - byok-docs
+{% endif %}
     authentication:
       module: "api-key-token"
       api_key_config:
