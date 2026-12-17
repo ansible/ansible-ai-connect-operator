@@ -23,7 +23,7 @@ Role Variables
 | `backup_name` | Name of the `AnsibleMCPConnectBackup` CR to restore from. The role reads `backupClaim` and `backupDirectory` from the backup CR's status | `''` |
 | `backup_pvc` | PVC containing the backup (used when restoring without a backup CR reference) | `''` |
 | `backup_dir` | Backup directory name on the PVC (used when restoring without a backup CR reference) | `''` |
-| `backup_pvc_namespace` | Namespace of the backup PVC | Current namespace |
+| `backup_pvc_namespace` | (Deprecated) This field is ignored. The restore always reads the backup PVC from the namespace of this custom resource. | Current namespace |
 | `no_log` | Suppress Ansible logging of sensitive data | `true` |
 | `set_self_labels` | Maintain recommended Kubernetes labels on resources | `true` |
 

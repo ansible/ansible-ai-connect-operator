@@ -1,7 +1,7 @@
 ---
 - name: Check if MCP backup vars exist in backup
   kubernetes.core.k8s_exec:
-    namespace: "{{ backup_pvc_namespace }}"
+    namespace: "{{ ansible_operator_meta.namespace }}"
     pod: "{{ ansible_operator_meta.name }}-db-management"
     command: >-
       sh -c "test -f '{{ backup_dir }}/mcp_backup_vars.yml' && echo 'exists' || echo 'missing'"
@@ -16,7 +16,7 @@
 
     - name: Copy MCP backup vars from PVC
       kubernetes.core.k8s_cp:
-        namespace: "{{ backup_pvc_namespace }}"
+        namespace: "{{ ansible_operator_meta.namespace }}"
         pod: "{{ ansible_operator_meta.name }}-db-management"
         remote_path: "{{ backup_dir }}/mcp_backup_vars.yml"
         local_path: "{{ _tmp_mcp_vars.path }}"

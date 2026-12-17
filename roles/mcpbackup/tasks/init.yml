@@ -3,7 +3,7 @@
   kubernetes.core.k8s:
     name: "{{ ansible_operator_meta.name }}-db-management"
     kind: Pod
-    namespace: "{{ backup_pvc_namespace }}"
+    namespace: "{{ ansible_operator_meta.namespace }}"
     state: absent
     force: true
     wait: true
@@ -28,7 +28,7 @@
       kind: PersistentVolumeClaim
       metadata:
         name: "{{ backup_pvc }}"
-        namespace: "{{ backup_pvc_namespace }}"
+        namespace: "{{ ansible_operator_meta.namespace }}"
         ownerReferences: null
 
 - name: Set default management pod image
@@ -61,7 +61,7 @@
 
 - name: Create backup directory
   kubernetes.core.k8s_exec:
-    namespace: "{{ backup_pvc_namespace }}"
+    namespace: "{{ ansible_operator_meta.namespace }}"
     pod: "{{ ansible_operator_meta.name }}-db-management"
     command: >-
       sh -c "mkdir -p {{ backup_dir }}"
