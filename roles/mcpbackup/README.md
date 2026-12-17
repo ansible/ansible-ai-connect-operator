@@ -21,7 +21,7 @@ Role Variables
 |------|-------------|---------|
 | `deployment_name` | **(required)** Name of the `AnsibleMCPConnect` deployment to back up | - |
 | `backup_pvc` | Name of the PVC to store the backup. If empty, defaults to `<deployment_name>-backup-claim` | `''` |
-| `backup_pvc_namespace` | Namespace for the backup PVC | Current namespace |
+| `backup_pvc_namespace` | (Deprecated) This field is ignored. The backup PVC and management pod are always created in the namespace of this custom resource. | Current namespace |
 | `backup_storage_requirements` | Storage size for the backup PVC | `'5Gi'` |
 | `backup_storage_class` | Storage class for the backup PVC. If empty, uses the cluster default | `''` |
 | `clean_backup_on_delete` | Delete backup data on PVC when the backup CR is deleted | `false` |
