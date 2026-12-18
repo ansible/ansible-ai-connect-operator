@@ -25,4 +25,4 @@
         content: "{{ {'mcp_backup_vars': mcp_backup_vars} | to_yaml }}"
       no_log: "{{ no_log }}"
   when:
-    - _mcp_configmaps['resources'] | default([]) | length
+    - _mcp_configmaps['resources'] | default([]) | length > 0

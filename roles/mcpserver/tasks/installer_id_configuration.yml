@@ -10,7 +10,7 @@
   ansible.builtin.set_fact:
     __installer_id: "{{ _existing_configmap['resources'][0]['data']['INSTALLER_ID'] }}"
   when:
-    - _existing_configmap['resources'] | default([]) | length
+    - _existing_configmap['resources'] | default([]) | length > 0
     - "'INSTALLER_ID' in _existing_configmap['resources'][0]['data']"
 
 - name: Generate new INSTALLER_ID if not present
