@@ -73,4 +73,4 @@
   when:
     - managed_database
     - (_previous_upgraded_pg_version | default(false)) | ternary(_previous_upgraded_pg_version | int < supported_pg_version, true)
-    - old_postgres_pod | length  # If empty, then old Postgres Pod has been removed, and we can assume the upgrade is complete
+    - old_postgres_pod | length > 0  # If empty, then old Postgres Pod has been removed, and we can assume the upgrade is complete
