@@ -46,6 +46,8 @@ no_log: false
 api: {}
 _api:
   replicas: 1
+  max_replicas: 20
+  cpu_utilization_target: 75
   resource_requirements:
     limits:
       cpu: "200m"

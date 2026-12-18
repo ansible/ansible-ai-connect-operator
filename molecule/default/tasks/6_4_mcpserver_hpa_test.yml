@@ -1,0 +1,80 @@
+---
+- block:
+    - name: Get the MCP Server HPA
+      kubernetes.core.k8s_info:
+        namespace: '{{ namespace }}'
+        api_version: autoscaling/v2
+        kind: HorizontalPodAutoscaler
+        name: ansiblemcpconnect-sample-hpa
+      register: default_hpa
+
+    - name: Verify the HPA is deployed with default scaling values
+      ansible.builtin.assert:
+        that:
+          - default_hpa.resources | length == 1
+          - default_hpa.resources[0].spec.maxReplicas == 20
+          - default_hpa.resources[0].spec.minReplicas == 1
+          - default_hpa.resources[0].spec.metrics[0].resource.target.averageUtilization == 75
+        fail_msg: >-
+          The MCP Server HPA was not deployed with the expected defaults
+          (maxReplicas 20, minReplicas 1, CPU utilization target 75).
+
+    - name: Configure custom HPA values on the MCP Server
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: mcpconnect.ansible.com/v1alpha1
+          kind: AnsibleMCPConnect
+          metadata:
+            name: ansiblemcpconnect-sample
+            namespace: '{{ namespace }}'
+          spec:
+            api:
+              max_replicas: 5
+              cpu_utilization_target: 60
+
+    - name: Wait for the HPA to reflect the custom values
+      kubernetes.core.k8s_info:
+        namespace: '{{ namespace }}'
+        api_version: autoscaling/v2
+        kind: HorizontalPodAutoscaler
+        name: ansiblemcpconnect-sample-hpa
+      register: custom_hpa
+      until:
+        - custom_hpa.resources | length > 0
+        - custom_hpa.resources[0].spec.maxReplicas == 5
+        - custom_hpa.resources[0].spec.metrics[0].resource.target.averageUtilization == 60
+      retries: 30
+      delay: 10
+
+    - name: Verify the HPA keeps minReplicas from spec.api.replicas
+      ansible.builtin.assert:
+        that:
+          - custom_hpa.resources[0].spec.minReplicas == 1
+        fail_msg: >-
+          The MCP Server HPA minReplicas no longer follows spec.api.replicas.
+
+    - name: Try to create an MCP Server with max_replicas below replicas
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: mcpconnect.ansible.com/v1alpha1
+          kind: AnsibleMCPConnect
+          metadata:
+            name: ansiblemcpconnect-invalid-hpa
+            namespace: '{{ namespace }}'
+          spec:
+            public_base_url: http://localhost
+            api:
+              replicas: 10
+              max_replicas: 5
+      register: invalid_cr
+      ignore_errors: true
+
+    - name: Verify the invalid MCP Server was rejected
+      ansible.builtin.assert:
+        that:
+          - invalid_cr is failed
+          - "'max_replicas must be greater than or equal to replicas' in invalid_cr.msg | string"
+        fail_msg: >-
+          The CRD did not reject an MCP Server with max_replicas below replicas.
