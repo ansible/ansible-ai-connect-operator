@@ -39,7 +39,7 @@
   register: postgres_pvc
   ignore_errors: yes
   until:
-    - "postgres_pvc['resources'] | length"
+    - "postgres_pvc['resources'] | length > 0 "
     - "postgres_pvc['resources'][0]['status']['phase'] == 'Bound'"
   delay: 5
   retries: 5
@@ -81,7 +81,7 @@
         msg: "PersistentVolumeClaim failed to be created in time. Deleting resources to re-try."
 
   when:
-    - "postgres_pvc['resources'] | length"
+    - "postgres_pvc['resources'] | length > 0 "
     - "postgres_pvc['resources'][0]['status']['phase'] != 'Bound'"
 
 - name: Get the postgres Pod information
@@ -104,7 +104,7 @@
       - status.phase=Running
   register: postgres_pod
   until:
-    - "postgres_pod['resources'] | length"
+    - "postgres_pod['resources'] | length > 0 "
     - "postgres_pod['resources'][0]['status']['phase'] == 'Running'"
     - "postgres_pod['resources'][0]['status']['containerStatuses'][0]['ready'] == true"
   delay: 5
