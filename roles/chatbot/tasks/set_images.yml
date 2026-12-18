@@ -10,7 +10,7 @@
   ansible.builtin.set_fact:
     _custom_chatbot_image: "{{ chatbot_image }}:{{ chatbot_image_version }}"
   when:
-    - chatbot_image | default([]) | length
+    - chatbot_image | default([]) | length > 0
     - chatbot_image_version is defined or chatbot_image_version != ''
 
 - name: Set Chatbot image URL
@@ -33,7 +33,7 @@
         _chatbot_byok_image_version: "{{ chatbot_extra_settings['chatbot_byok_image_version'] | string }}"
       when:
         - chatbot_extra_settings['chatbot_byok_image_version'] is defined
-        - chatbot_extra_settings['chatbot_byok_image_version'] | string | length
+        - chatbot_extra_settings['chatbot_byok_image_version'] | string | length > 0
 
     - name: Set Chatbot BYOK image default version when not defined
       ansible.builtin.set_fact:
@@ -46,7 +46,7 @@
         _chatbot_byok_image: "{{ chatbot_extra_settings['chatbot_byok_image'] | string }}:{{ _chatbot_byok_image_version }}"
       when:
         - chatbot_extra_settings['chatbot_byok_image'] is defined
-        - chatbot_extra_settings['chatbot_byok_image'] | string | length
+        - chatbot_extra_settings['chatbot_byok_image'] | string | length > 0
         - _chatbot_byok_image_version is defined
 
     - name: Set Chatbot BYOK storage size
@@ -69,7 +69,7 @@
   ansible.builtin.set_fact:
     _custom_chatbot_rag_db_image: "{{ chatbot_rag_db_image }}:{{ chatbot_rag_db_image_version }}"
   when:
-    - chatbot_rag_db_image | default([]) | length
+    - chatbot_rag_db_image | default([]) | length > 0
     - chatbot_rag_db_image_version is defined or chatbot_rag_db_image_version != ''
 
 - name: Set RAG database container image URL
@@ -92,7 +92,7 @@
   ansible.builtin.set_fact:
     _custom_chatbot_mcp_gateway_image: "{{ chatbot_mcp_gateway_image }}:{{ chatbot_mcp_gateway_image_version }}"
   when:
-    - chatbot_mcp_gateway_image | default([]) | length
+    - chatbot_mcp_gateway_image | default([]) | length > 0
     - chatbot_mcp_gateway_image_version is defined or chatbot_mcp_gateway_image_version != ''
 
 - name: Set AAP Gateway MCP container image URL
@@ -115,7 +115,7 @@
   ansible.builtin.set_fact:
     _custom_chatbot_mcp_controller_image: "{{ chatbot_mcp_controller_image }}:{{ chatbot_mcp_controller_image_version }}"
   when:
-    - chatbot_mcp_controller_image | default([]) | length
+    - chatbot_mcp_controller_image | default([]) | length > 0
     - chatbot_mcp_controller_image_version is defined or chatbot_mcp_controller_image_version != ''
 
 - name: Set AAP Controller MCP container image URL
@@ -138,7 +138,7 @@
   ansible.builtin.set_fact:
     _custom_chatbot_mcp_lightspeed_image: "{{ chatbot_mcp_lightspeed_image }}:{{ chatbot_mcp_lightspeed_image_version }}"
   when:
-    - chatbot_mcp_lightspeed_image | default([]) | length
+    - chatbot_mcp_lightspeed_image | default([]) | length > 0
     - chatbot_mcp_lightspeed_image_version is defined or chatbot_mcp_lightspeed_image_version != ''
 
 - name: Set AAP Lightspeed MCP container image URL

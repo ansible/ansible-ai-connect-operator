@@ -6,6 +6,9 @@
         kind: ConfigMap
         name: ansiblemcpconnect-sample-ansible-mcp-connect-env-properties
       register: mcpserver_configmap
+      until: mcpserver_configmap.resources | length > 0
+      retries: 30
+      delay: 5
 
     - name: Assert MCP_SERVER_URL is set in ConfigMap
       ansible.builtin.assert:

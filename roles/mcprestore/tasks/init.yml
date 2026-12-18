@@ -6,15 +6,15 @@
     name: "{{ backup_name }}"
     namespace: "{{ ansible_operator_meta.namespace }}"
   register: _backup_cr
-  when: backup_name | default('') | length
+  when: backup_name | default('') | length > 0
 
 - name: Set backup PVC and directory from backup CR
   ansible.builtin.set_fact:
     backup_pvc: "{{ _backup_cr['resources'][0]['status']['backupClaim'] }}"
     backup_dir: "{{ _backup_cr['resources'][0]['status']['backupDirectory'] }}"
   when:
-    - backup_name | default('') | length
-    - _backup_cr['resources'] | default([]) | length
+    - backup_name | default('') | length > 0
+    - _backup_cr['resources'] | default([]) | length > 0
 
 - name: Delete any existing management pod
   kubernetes.core.k8s:
