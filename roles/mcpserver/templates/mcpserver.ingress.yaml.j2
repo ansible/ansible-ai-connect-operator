@@ -38,6 +38,7 @@ spec:
         - {{ hostname }}
       secretName: {{ ingress_tls_secret }}
 {% endif %}
+{% else %}{{ "" }}
 {% endif %}
 
 {% if ingress_type|lower == "route" %}
@@ -80,4 +81,5 @@ spec:
     name: {{ ansible_operator_meta.name }}
     weight: 100
   wildcardPolicy: None
+{% else %}{{ "" }}
 {% endif %}
