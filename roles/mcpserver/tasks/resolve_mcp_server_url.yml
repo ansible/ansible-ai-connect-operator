@@ -24,3 +24,4 @@
         {%- set scheme = 'https' if ingress_tls_secret | length else 'http' -%}
         {{ scheme }}://{{ hostname }}
       {%- endif -%}
+      {{ '' }}

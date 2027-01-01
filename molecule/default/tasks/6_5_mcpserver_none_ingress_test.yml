@@ -1,0 +1,82 @@
+---
+# Regression test for the ansible-core >= 2.19 lazy templating change:
+# with no route_host and no hostname available, the "Set MCP server URL"
+# set_fact in resolve_mcp_server_url.yml renders an all-empty template, which
+# finalizes to None instead of an empty string under ansible-core 2.19+.
+# The ConfigMap apply then failed every reconcile with:
+#   "The filter plugin 'ansible.builtin.length' failed: object of type
+#    'NoneType' has no len()"
+# so MCP_SERVER_URL kept its stale value and the reconcile never completed.
+#
+# Route ingress drives the same all-empty render, but kind has no
+# route.openshift.io CRD, so the test uses ingress_type none instead.
+- name: Verify MCP server URL resolution with no ingress and no hostname
+  block:
+    - name: Switch the MCP Server to no ingress and remove the hostname
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: mcpconnect.ansible.com/v1alpha1
+          kind: AnsibleMCPConnect
+          metadata:
+            name: ansiblemcpconnect-sample
+            namespace: '{{ namespace }}'
+          spec:
+            ingress_type: none
+            hostname: null
+
+    - name: Wait for the reconcile to re-apply the ConfigMap without the stale URL
+      kubernetes.core.k8s_info:
+        namespace: '{{ namespace }}'
+        kind: ConfigMap
+        name: ansiblemcpconnect-sample-ansible-mcp-connect-env-properties
+      register: mcpserver_configmap
+      until:
+        - mcpserver_configmap.resources | length > 0
+        - "'MCP_SERVER_URL' not in (mcpserver_configmap.resources[0].data | default({}))"
+      retries: 30
+      delay: 5
+
+    - name: Assert MCP_SERVER_URL is gone
+      ansible.builtin.assert:
+        that:
+          - "'MCP_SERVER_URL' not in (mcpserver_configmap.resources[0].data | default({}))"
+        fail_msg: >-
+          ConfigMap still carries the stale ingress MCP_SERVER_URL
+          '{{ mcpserver_configmap.resources[0].data.MCP_SERVER_URL | default("") }}';
+          the reconcile did not get past re-applying the ConfigMap. Check the
+          operator logs for "'ansible.builtin.length' failed: object of type
+          'NoneType' has no len()".
+
+    - name: Restore ingress configuration for subsequent tests
+      kubernetes.core.k8s:
+        state: present
+        definition:
+          apiVersion: mcpconnect.ansible.com/v1alpha1
+          kind: AnsibleMCPConnect
+          metadata:
+            name: ansiblemcpconnect-sample
+            namespace: '{{ namespace }}'
+          spec:
+            ingress_type: Ingress
+            hostname: mcp.test.example.com
+
+    - name: Wait for MCP_SERVER_URL to return to the ingress value
+      kubernetes.core.k8s_info:
+        namespace: '{{ namespace }}'
+        kind: ConfigMap
+        name: ansiblemcpconnect-sample-ansible-mcp-connect-env-properties
+      register: mcpserver_configmap_restored
+      until:
+        - mcpserver_configmap_restored.resources | length > 0
+        - mcpserver_configmap_restored.resources[0].data.MCP_SERVER_URL | default('') == 'http://mcp.test.example.com'
+      retries: 30
+      delay: 5
+
+    - name: Assert MCP_SERVER_URL was restored
+      ansible.builtin.assert:
+        that:
+          - mcpserver_configmap_restored.resources[0].data.MCP_SERVER_URL | default('') == 'http://mcp.test.example.com'
+        fail_msg: >-
+          MCP_SERVER_URL was not restored to 'http://mcp.test.example.com',
+          got '{{ mcpserver_configmap_restored.resources[0].data.MCP_SERVER_URL | default("") }}'.
